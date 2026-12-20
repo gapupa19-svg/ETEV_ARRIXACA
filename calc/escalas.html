@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calculadoras y escalas ETEV</title>
-<meta name="claude:search" content="Calculadoras y escalas de enfermedad tromboembólica venosa: Wells TVP y TEP, Constans, Ginebra, PERC, YEARS, dímero D ajustado por edad, PESI, sPESI, Bova, Hestia, estratificación ESC y categorías AHA/ACC, PADUA, IMPROVE, Khorana, HERDOO2, VTE-BLEED, RIETE y Cockcroft-Gault. Se marcan los criterios y el resultado se actualiza al momento.">
+<meta name="claude:search" content="Calculadoras y escalas de enfermedad tromboembólica venosa: Wells TVP y TEP, Constans, Ginebra, PERC, YEARS, dímero D ajustado por edad, PESI, sPESI, Bova, Hestia, estratificación ESC y categorías AHA/ACC, PADUA, IMPROVE, Khorana, ONKOTEV, HERDOO2, VTE-BLEED, RIETE y Cockcroft-Gault. Se marcan los criterios y el resultado se actualiza al momento.">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="calc.css">
 <style>
@@ -101,6 +101,8 @@ const CALCS=[
  f:s=>s>=7?res(HI,s,'Riesgo hemorrágico alto','Profilaxis mecánica (compresión neumática intermitente).'):res(OK,s,'Riesgo hemorrágico bajo','Profilaxis farmacológica si PADUA ≥4.')},
 {id:'khorana',g:3,n:'Khorana',d:'Riesgo de ETEV en ambulatorios que inician quimioterapia.',items:[r('Localización tumoral',[['Otra',0],['Alto riesgo (pulmón, linfoma, ginecológico, vejiga, testículo)',1],['Muy alto riesgo (estómago, páncreas)',2]]),c('Plaquetas ≥350.000/µL',1),c('Hb <10 g/dL o uso de eritropoyetina',1),c('Leucocitos >11.000/µL',1),c('IMC ≥35',1)],
  f:s=>s>=3?res(HI,s,'Riesgo alto','Considerar profilaxis (apixabán, rivaroxabán o HBPM) si bajo riesgo hemorrágico.'):s>=2?res(MID,s,'Riesgo intermedio','Khorana ≥2 fue el umbral de AVERT y CASSINI: considerar profilaxis.'):res(OK,s,'Riesgo bajo','Sin profilaxis rutinaria.')},
+{id:'onkotev',g:3,n:'ONKOTEV',d:'Riesgo de ETEV a 12 meses en pacientes oncológicos ambulatorios. Cada variable suma 1 punto (Cella, Oncologist 2017).',items:[c('Khorana > 2',1),c('ETEV previa',1),c('Enfermedad metastásica',1),c('Compresión vascular o linfática macroscópica por el tumor',1)],
+ f:s=>s===0?res(OK,s,'Riesgo bajo · ETEV 3,7 % a 12 meses','Detecta mejor que Khorana al paciente de bajo riesgo: evita tromboprofilaxis innecesaria.'):s===1?res(MID,s,'Riesgo intermedio · ETEV 9,7 % a 12 meses','Valorar tromboprofilaxis según riesgo hemorrágico.'):s===2?res(HI,s,'Riesgo alto · ETEV 19,4 % a 12 meses','Considerar tromboprofilaxis si el riesgo hemorrágico es bajo.'):res(HI,s,'Riesgo muy alto · ETEV 33,9 % a 12 meses','Considerar tromboprofilaxis si el riesgo hemorrágico es bajo.')},
 {id:'herdoo',g:4,n:'HERDOO2',d:'Solo mujeres con primer episodio no provocado, tras 5-12 meses de anticoagulación.',items:[c('Hiperpigmentación, edema o enrojecimiento en cualquier pierna',1),c('Dímero D ≥250 ng/mL bajo anticoagulación',1),c('IMC ≥30',1),c('Edad ≥65 años',1)],
  f:s=>s<=1?res(OK,s,'Riesgo de recurrencia bajo','Puede suspenderse la anticoagulación (REVERSE II). En varones no aplica: riesgo alto por definición.'):res(HI,s,'Riesgo de recurrencia alto','Valorar anticoagulación extendida.')},
 {id:'vtebleed',g:4,n:'VTE-BLEED',d:'Sangrado mayor durante la anticoagulación estable (tras el día 30).',items:[c('Cáncer activo',2),c('Varón con HTA no controlada',1),c('Anemia',1.5),c('Sangrado previo',1.5),c('Edad ≥60 años',1.5),c('Disfunción renal (ClCr 30-60)',1.5)],
