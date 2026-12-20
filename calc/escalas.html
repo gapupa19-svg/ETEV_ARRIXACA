@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadoras y escalas ETEV</title>
+<meta name="claude:search" content="Calculadoras y escalas de enfermedad tromboembólica venosa: Wells TVP y TEP, Constans, Ginebra, PERC, YEARS, dímero D ajustado por edad, PESI, sPESI, Bova, Hestia, estratificación ESC y categorías AHA/ACC, PADUA, IMPROVE, Khorana, HERDOO2, VTE-BLEED, RIETE y Cockcroft-Gault. Se marcan los criterios y el resultado se actualiza al momento.">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="calc.css">
+<style>
+.cgroups{display:grid;gap:12px}
+.cgroup h3{margin:0 0 6px;font-size:.88rem;color:var(--c);font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipb{font:inherit;font-size:.92rem;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chipb:hover{border-color:var(--c)}
+.chipb.act{background:var(--c);border-color:var(--c);color:#fff;font-weight:900}
+.ccard{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;background:#fff;padding:16px}
+.ccard h2{margin:0 0 4px;font-size:1.35rem;font-weight:900;color:var(--navy)}
+.cdesc{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.citems{display:grid;gap:8px}
+.ci{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;cursor:pointer;min-height:48px}
+.ci input{width:22px;height:22px;min-height:0;accent-color:var(--coral);flex:none;margin:0}
+.ci.on{border-color:var(--coral);background:var(--accent-soft)}
+.ci .pts{flex:none;font-weight:900;color:var(--coral);min-width:3em;text-align:right}
+.cl{flex:1}
+.cr{padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.cr .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cr label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.92rem;min-height:38px}
+.cr input{width:auto;min-height:0;accent-color:var(--coral)}
+.cr label:has(input:checked){border-color:var(--coral);background:var(--accent-soft);font-weight:700}
+.cn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.cn input{width:130px}
+.res{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff;border:2px solid var(--rc);border-left-width:10px;box-shadow:0 -6px 16px rgba(54,60,84,.08)}
+.res .sc{font-size:1.9rem;font-weight:900;color:var(--rc);line-height:1.1}
+.res .lv{font-size:1.08rem;font-weight:900;color:var(--ink);margin-top:2px}
+.res .tx{font-size:.95rem;margin-top:4px}
+.cactions{display:flex;justify-content:flex-end;margin-top:10px}
+.bt{font:inherit;font-weight:700;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+</style>
+</head><body>
+<div class="wrap">
+  <section class="panel"><div class="cgroups" id="cGroups"></div></section>
+  <div class="ccard" id="cCard"></div>
+  <div class="foot">
+    <p>Elaborado por <b>Gabriel Puche Palao</b> · Unidad de ETEV, HCUVA. Escalas de ETEV Academy.</p>
+    <p>Marco de referencia: ESC 2019 y AHA/ACC 2026 (TEP), CHEST 2021, ASH 2020, guías SEMI. Contenido informativo; no sustituye el juicio clínico.</p>
+  </div>
+</div>
+<script>
+{
+const OK='#2F7D5B',MID='#B8661A',HI='#B3261E',Y='#363C54';
+const c=(l,p)=>({k:'c',l,p}), r=(l,o)=>({k:'r',l,o}), n=(l,id,u,ph)=>({k:'n',l,id,u,ph});
+const res=(col,sc,lv,tx)=>({col,sc,lv,tx});
+const GR=[["TVP","#363C54"],["TEP: diagnóstico","#C75B44"],["TEP: pronóstico","#B3261E"],["Profilaxis y cáncer","#2F7D5B"],["Duración, sangrado y función renal","#7A4A22"]];
+const CALCS=[
+{id:'wtvp',g:0,n:'Wells TVP',d:'Probabilidad pretest de TVP de miembros inferiores (no validado en embarazo).',items:[
+ c('Cáncer activo',1),c('Parálisis, paresia o yeso reciente en MI',1),c('Encamado ≥3 días o cirugía mayor en las últimas 12 semanas',1),c('Dolor a la palpación en el trayecto venoso profundo',1),c('Edema de toda la pierna',1),c('Pantorrilla ≥3 cm mayor que la contralateral',1),c('Edema con fóvea en la pierna sintomática',1),c('Venas colaterales superficiales no varicosas',1),c('TVP previa documentada',1),c('Diagnóstico alternativo igual o más probable',-2)],
+ f:s=>s<=0?res(OK,s,'Probabilidad baja','Dímero D. Si es negativo, TVP descartada.'):s<=2?res(MID,s,'Probabilidad intermedia','Ecografía de compresión (o dímero D de alta sensibilidad). Modelo dicotómico: '+(s>=2?'TVP probable.':'TVP improbable.')):res(HI,s,'Probabilidad alta','Ecografía directa. Si es negativa, repetir en ~1 semana.')},
+{id:'constans',g:0,n:'Constans (MMSS)',d:'Probabilidad de TVP de miembro superior.',items:[c('Dispositivo venoso (catéter, marcapasos)',1),c('Edema localizado',1),c('Dolor localizado',1),c('Otro diagnóstico al menos igual de plausible',-1)],
+ f:s=>s>=2?res(HI,s,'TVP de MMSS probable','Ecografía dúplex.'):res(OK,s,'TVP de MMSS improbable','Dímero D; si es positivo, ecografía.')},
+{id:'wtep',g:1,n:'Wells TEP',d:'Probabilidad clínica de TEP.',items:[c('Signos clínicos de TVP',3),c('TEP más probable que otros diagnósticos',3),c('FC >100 lpm',1.5),c('Cirugía o inmovilización en las 4 semanas previas',1.5),c('TEP o TVP previa',1.5),c('Hemoptisis',1),c('Cáncer activo',1)],
+ f:s=>{const d=s>4?'TEP probable (>4): angio-TC.':'TEP improbable (≤4): dímero D.';return s<2?res(OK,s,'Probabilidad baja',d+' Si PTP baja, aplicar PERC.'):s<7?res(MID,s,'Probabilidad intermedia',d):res(HI,s,'Probabilidad alta',d+' No pedir dímero D.')}},
+{id:'ginebra',g:1,n:'Ginebra revisada',d:'Probabilidad clínica de TEP con variables objetivas.',items:[c('Edad >65 años',1),c('TVP o TEP previa',3),c('Cirugía o fractura de MI en el último mes',2),c('Cáncer activo (o curado <1 año)',2),c('Dolor unilateral en MI',3),c('Hemoptisis',2),r('Frecuencia cardiaca',[['<75',0],['75-94',3],['≥95',5]]),c('Dolor a la palpación venosa profunda y edema unilateral',4)],
+ f:s=>s<4?res(OK,s,'Probabilidad baja (~9%)','Dímero D.'):s<=10?res(MID,s,'Probabilidad intermedia (~26%)','Dímero D; si es positivo, angio-TC.'):res(HI,s,'Probabilidad alta (~76%)','Angio-TC directa.')},
+{id:'perc',g:1,n:'PERC',d:'Solo aplicable si la probabilidad pretest ya es baja (gestalt <15%).',items:[c('Edad ≥50 años',1),c('FC ≥100 lpm',1),c('SatO2 <95% basal',1),c('Hemoptisis',1),c('Uso de estrógenos',1),c('TVP o TEP previa',1),c('Cirugía o traumatismo en las 4 semanas previas',1),c('Edema unilateral de MI',1)],
+ f:s=>s===0?res(OK,'0','PERC negativo','Riesgo <2%: no se requieren más pruebas.'):res(MID,s,'PERC positivo','No se puede descartar: dímero D.')},
+{id:'years',g:1,n:'YEARS (y YEARS adaptado)',d:'Umbral de dímero D según criterios YEARS. Válido en embarazo (Artemis).',items:[c('Signos clínicos de TVP',1),c('Hemoptisis',1),c('TEP como diagnóstico más probable',1),n('Dímero D','dd','ng/mL','p. ej. 750')],
+ f:(s,v)=>{const dd=v.dd;if(isNaN(dd))return res(Y,s+' criterio(s)','Introduce el dímero D','Umbral: '+(s===0?'1.000':'500')+' ng/mL.');const cut=s===0?1000:500;return dd<cut?res(OK,s+' criterio(s)','TEP excluido','Dímero D <'+cut+' ng/mL. Sin angio-TC.'):res(HI,s+' criterio(s)','Angio-TC indicada','Dímero D ≥'+cut+' ng/mL.')}},
+{id:'ddage',g:1,n:'Dímero D ajustado por edad',d:'Corte = edad × 10 ng/mL en mayores de 50 años (ADJUST-PE).',items:[n('Edad','age','años','72'),n('Dímero D','dd','ng/mL','650')],
+ f:(s,v)=>{if(isNaN(v.age))return res(Y,'—','Introduce la edad','');const cut=v.age>50?v.age*10:500;if(isNaN(v.dd))return res(Y,cut+' ng/mL','Punto de corte','');return v.dd<cut?res(OK,cut+' ng/mL','Dímero D negativo','Excluye TEP/TVP si la probabilidad pretest no es alta.'):res(HI,cut+' ng/mL','Dímero D positivo','Precisa prueba de imagen.')}},
+{id:'pesi',g:2,n:'PESI',d:'Mortalidad a 30 días.',items:[n('Edad','age','años','70'),c('Sexo masculino',10),c('Cáncer',30),c('Insuficiencia cardiaca crónica',10),c('Enfermedad pulmonar crónica',10),c('FC ≥110 lpm',20),c('PAS <100 mmHg',30),c('FR ≥30 rpm',20),c('Temperatura <36 °C',20),c('Alteración del estado mental',60),c('SatO2 <90%',20)],
+ f:(s,v)=>{if(isNaN(v.age))return res(Y,'—','Introduce la edad','');const t=s+v.age;return t<=65?res(OK,t,'Clase I: riesgo muy bajo','Mortalidad 30 d 0-1,6%. ESC bajo / AHA B si sintomático.'):t<=85?res(OK,t,'Clase II: riesgo bajo','Mortalidad 1,7-3,5%.'):t<=105?res(MID,t,'Clase III: riesgo intermedio','Mortalidad 3,2-7,1%. Valorar VD y troponina.'):t<=125?res(HI,t,'Clase IV: riesgo alto','Mortalidad 4-11,4%.'):res(HI,t,'Clase V: riesgo muy alto','Mortalidad 10-24,5%.')}},
+{id:'spesi',g:2,n:'sPESI',d:'PESI simplificado.',items:[c('Edad >80 años',1),c('Cáncer',1),c('Enfermedad cardiopulmonar crónica',1),c('FC ≥110 lpm',1),c('PAS <100 mmHg',1),c('SatO2 <90%',1)],
+ f:s=>s===0?res(OK,0,'Riesgo bajo','Mortalidad 30 d ~1%. Candidato a alta precoz si no hay disfunción VD.'):res(HI,s,'Riesgo no bajo','Mortalidad ~10%. Valorar VD, troponina y lactato.')},
+{id:'bova',g:2,n:'Bova',d:'Complicaciones a 30 días en TEP normotenso.',items:[c('PAS 90-100 mmHg',2),c('Troponina elevada',2),c('Disfunción VD (ETT o TC)',2),c('FC ≥110 lpm',1)],
+ f:s=>s<=2?res(OK,s,'Estadio I','Riesgo bajo de complicaciones (~4%).'):s<=4?res(MID,s,'Estadio II','Riesgo intermedio (~10%).'):res(HI,s,'Estadio III','Riesgo alto (~29%). AHA/ACC: Bova >4 = score elevado.')},
+{id:'hestia',g:2,n:'Hestia',d:'Cualquier criterio positivo excluye el tratamiento ambulatorio.',items:[c('Inestabilidad hemodinámica',1),c('Precisa trombólisis o embolectomía',1),c('Sangrado activo o alto riesgo hemorrágico',1),c('O2 >24 h para SatO2 >90%',1),c('TEP diagnosticado bajo anticoagulación',1),c('Dolor que requiere analgesia IV >24 h',1),c('Motivo médico o social de ingreso >24 h',1),c('ClCr <30 mL/min',1),c('Hepatopatía grave',1),c('Embarazo',1),c('Antecedente de TIH',1)],
+ f:s=>s===0?res(OK,0,'Hestia negativo','Candidato a tratamiento ambulatorio (HOME-PE).'):res(HI,s,'Hestia positivo','Ingreso hospitalario.')},
+{id:'esc',g:2,n:'Estratificación ESC 2019',d:'Riesgo de muerte precoz.',items:[c('Inestabilidad hemodinámica (parada, shock obstructivo, hipotensión persistente)',100),c('PESI III-V o sPESI ≥1',1),c('Disfunción VD en ETT o angio-TC',10),c('Troponina elevada',20)],
+ f:s=>{if(s>=100)return res(HI,'ALTO','Riesgo alto','Reperfusión: fibrinólisis sistémica (embolectomía si contraindicada o fallida).');const sc=s%10,vd=(s%20)>=10,tn=s>=20;if(!sc)return (vd||tn)?res(MID,'INT-BAJO','Intermedio-bajo','PESI I-II con VD o troponina alterados se clasifica como intermedio. Anticoagular e ingresar.'):res(OK,'BAJO','Riesgo bajo','Alta precoz y tratamiento domiciliario si no hay otro motivo de ingreso.');return (vd&&tn)?res(HI,'INT-ALTO','Intermedio-alto','Anticoagular, monitorizar; fibrinólisis de rescate si deterioro.'):res(MID,'INT-BAJO','Intermedio-bajo','Anticoagular e ingresar.')}},
+{id:'aha',g:2,n:'Categoría AHA/ACC 2026',d:'Se asigna por el indicador más grave presente.',items:[
+ r('Presentación',[['Asintomático, hallazgo incidental',0],['Sintomático',1]]),
+ c('Score de gravedad elevado (PESI >85, sPESI ≥1, Bova >4)','sev'),
+ c('Solo émbolos subsegmentarios','sub'),
+ c('VD anómalo (tamaño o función en ETT/TC)','rv'),
+ c('≥1 biomarcador elevado (troponina o BNP)','bio'),
+ c('Hipotensión transitoria (<15 min o responde a fluidos)','d1'),
+ c('Shock normotenso (lactato >2, FRA, oliguria, alteración mental, IC <2,2)','d2'),
+ c('Hipotensión persistente o recurrente con shock cardiogénico','e1'),
+ c('Shock refractario o parada cardiaca','e2'),
+ c('Modificador respiratorio (hipoxemia, taquipnea, O2, soporte ventilatorio)','R')],
+ f:(s,v)=>{const x=v.flags,rm=x.R?'R':'';let cat,col,tx;
+  if(x.e2){cat='E2';col=HI;tx='Fibrinólisis sistémica razonable; ECMO-VA.'}
+  else if(x.e1){cat='E1';col=HI;tx='Terapias avanzadas razonables: fibrinólisis sistémica, CDT, trombectomía o embolectomía.'}
+  else if(x.d2){cat='D2';col=HI;tx='Fallo incipiente (shock normotenso). Terapias avanzadas pueden considerarse. PERT.'}
+  else if(x.d1){cat='D1';col=MID;tx='Fallo incipiente (hipotensión transitoria). Terapias avanzadas pueden considerarse.'}
+  else if(v.radio[0]===0&&!x.sev&&!x.rv&&!x.bio){return res(OK,'A','Categoría A','Alta desde urgencias con anticoagulación (ACOD).')}
+  else if(x.sev||x.rv||x.bio){cat=(x.rv&&x.bio)?'C3':(x.rv||x.bio)?'C2':'C1';col=cat==='C3'?HI:MID;tx='Ingreso, HBPM, lactato, ETT, PERT. '+(cat==='C3'?'Beneficio de reperfusión incierto; vigilar deterioro.':'Fibrinólisis sistémica dañina (clase 3).')+(!x.sev?' (Score bajo pero VD/biomarcador alterado: se asigna por el indicador más grave.)':'')}
+  else{cat=x.sub?'B1':'B2';return res(OK,cat,'Categoría '+cat,'Sintomático con score bajo: alta precoz, ACOD.')}
+  return res(col,cat+rm,'Categoría '+cat+(rm?' con modificador respiratorio':''),tx)}},
+{id:'padua',g:3,n:'PADUA',d:'Riesgo trombótico en el paciente médico hospitalizado.',items:[c('Cáncer activo',3),c('ETEV previa (excluye TVS)',3),c('Movilidad reducida ≥3 días',3),c('Trombofilia conocida',3),c('Traumatismo o cirugía en el último mes',2),c('Edad ≥70 años',1),c('Insuficiencia cardiaca o respiratoria',1),c('IAM o ictus isquémico agudo',1),c('Infección aguda o enfermedad reumatológica',1),c('Obesidad (IMC ≥30)',1),c('Tratamiento hormonal',1)],
+ f:s=>s>=4?res(HI,s,'Riesgo alto','Profilaxis farmacológica si IMPROVE <7.'):res(OK,s,'Riesgo bajo','Movilización precoz e hidratación. Sin profilaxis farmacológica.')},
+{id:'improve',g:3,n:'IMPROVE sangrado',d:'Riesgo hemorrágico en el paciente médico hospitalizado.',items:[c('Úlcera gastroduodenal activa',4.5),c('Sangrado en los 3 meses previos',4),c('Plaquetas <50.000/µL',4),r('Edad',[['<40',0],['40-84',1.5],['≥85',3.5]]),c('Insuficiencia hepática (INR >1,5)',2.5),r('Filtrado glomerular',[['≥60',0],['30-59',1],['<30',2.5]]),c('Ingreso en UCI',2.5),c('Catéter venoso central',2),c('Enfermedad reumática',2),c('Cáncer activo',2),c('Sexo masculino',1)],
+ f:s=>s>=7?res(HI,s,'Riesgo hemorrágico alto','Profilaxis mecánica (compresión neumática intermitente).'):res(OK,s,'Riesgo hemorrágico bajo','Profilaxis farmacológica si PADUA ≥4.')},
+{id:'khorana',g:3,n:'Khorana',d:'Riesgo de ETEV en ambulatorios que inician quimioterapia.',items:[r('Localización tumoral',[['Otra',0],['Alto riesgo (pulmón, linfoma, ginecológico, vejiga, testículo)',1],['Muy alto riesgo (estómago, páncreas)',2]]),c('Plaquetas ≥350.000/µL',1),c('Hb <10 g/dL o uso de eritropoyetina',1),c('Leucocitos >11.000/µL',1),c('IMC ≥35',1)],
+ f:s=>s>=3?res(HI,s,'Riesgo alto','Considerar profilaxis (apixabán, rivaroxabán o HBPM) si bajo riesgo hemorrágico.'):s>=2?res(MID,s,'Riesgo intermedio','Khorana ≥2 fue el umbral de AVERT y CASSINI: considerar profilaxis.'):res(OK,s,'Riesgo bajo','Sin profilaxis rutinaria.')},
+{id:'herdoo',g:4,n:'HERDOO2',d:'Solo mujeres con primer episodio no provocado, tras 5-12 meses de anticoagulación.',items:[c('Hiperpigmentación, edema o enrojecimiento en cualquier pierna',1),c('Dímero D ≥250 ng/mL bajo anticoagulación',1),c('IMC ≥30',1),c('Edad ≥65 años',1)],
+ f:s=>s<=1?res(OK,s,'Riesgo de recurrencia bajo','Puede suspenderse la anticoagulación (REVERSE II). En varones no aplica: riesgo alto por definición.'):res(HI,s,'Riesgo de recurrencia alto','Valorar anticoagulación extendida.')},
+{id:'vtebleed',g:4,n:'VTE-BLEED',d:'Sangrado mayor durante la anticoagulación estable (tras el día 30).',items:[c('Cáncer activo',2),c('Varón con HTA no controlada',1),c('Anemia',1.5),c('Sangrado previo',1.5),c('Edad ≥60 años',1.5),c('Disfunción renal (ClCr 30-60)',1.5)],
+ f:s=>s>=2?res(HI,s,'Riesgo hemorrágico alto','Reevaluar extensión, dosis reducida y factores modificables.'):res(OK,s,'Riesgo hemorrágico bajo','')},
+{id:'riete',g:4,n:'RIETE sangrado',d:'Sangrado mayor en los 3 primeros meses.',items:[c('Sangrado mayor reciente (<15 días)',2),c('Creatinina >1,2 mg/dL',1.5),c('Anemia (Hb <13 varón, <12 mujer)',1.5),c('Cáncer',1),c('TEP clínicamente manifiesto',1),c('Edad >75 años',1)],
+ f:s=>s===0?res(OK,s,'Riesgo bajo','Sangrado mayor ~0,3%.'):s<=4?res(MID,s,'Riesgo intermedio','Sangrado mayor ~2,6%.'):res(HI,s,'Riesgo alto','Sangrado mayor ~7,3%.')},
+{id:'cg',g:4,n:'Cockcroft-Gault',d:'Aclaramiento de creatinina para ajustar ACOD y HBPM.',items:[n('Edad','age','años','75'),n('Peso','w','kg','70'),n('Creatinina','cr','mg/dL','1,1'),r('Sexo',[['Varón',0],['Mujer',1]])],
+ f:(s,v)=>{if([v.age,v.w,v.cr].some(isNaN)||v.cr<=0)return res(Y,'—','Completa los datos','');let cl=(140-v.age)*v.w/(72*v.cr);if(v.radio[0]===1)cl*=0.85;cl=Math.round(cl);
+  const t=cl<15?'ACOD no recomendados. HNF o AVK.':cl<30?'Dabigatrán contraindicado. Edoxabán 30 mg. Precaución con apixabán y rivaroxabán. Enoxaparina 1 mg/kg/24 h; profilaxis 20 mg.':cl<=50?'Edoxabán 30 mg/24 h; dabigatrán 110 mg/12 h sugerido. Resto de ACOD con precaución.':'Dosis estándar.';
+  return res(cl<30?HI:cl<=50?MID:OK,cl+' mL/min','ClCr estimado',t)}}
+];
+
+const $=i=>document.getElementById(i),gEl=$('cGroups'),card=$('cCard');
+let cur=null;
+gEl.innerHTML=GR.map(([name,col],gi)=>`<div class="cgroup" style="--c:${col}"><h3>${name}</h3><div class="chips">${CALCS.filter(x=>x.g===gi).map(x=>`<button class="chipb" type="button" data-id="${x.id}">${x.n}</button>`).join('')}</div></div>`).join('');
+gEl.querySelectorAll('.chipb').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.id);card.scrollIntoView({behavior:'smooth',block:'start'})}));
+const fp=p=>typeof p==='number'?(p>0?'+':'')+String(p).replace('.',','):'';
+function show(id){
+  const C=CALCS.find(x=>x.id===id);cur=C;
+  gEl.querySelectorAll('.chipb').forEach(b=>b.classList.toggle('act',b.dataset.id===id));
+  card.style.setProperty('--c',GR[C.g][1]);
+  card.innerHTML=`<h2>${C.n}</h2><p class="cdesc">${C.d}</p><div class="citems">`+C.items.map((it,i)=>{
+    if(it.k==='c')return `<label class="ci"><input type="checkbox" data-i="${i}"><span class="cl">${it.l}</span><span class="pts">${fp(it.p)}</span></label>`;
+    if(it.k==='r')return `<div class="cr"><span>${it.l}</span><div class="opts">`+it.o.map((o,j)=>`<label><input type="radio" name="r${i}" data-i="${i}" value="${j}" ${j===0?'checked':''}>${o[0]}${o[1]?' ('+fp(o[1])+')':''}</label>`).join('')+`</div></div>`;
+    return `<label class="cn"><span class="cl">${it.l}${it.u?' ('+it.u+')':''}</span><input type="text" inputmode="decimal" data-i="${i}" placeholder="${it.ph||''}"></label>`;
+  }).join('')+`</div><div class="res" id="cRes"></div><div class="cactions"><button class="bt" type="button" id="cReset">Borrar</button></div>`;
+  card.querySelectorAll('input').forEach(el=>el.addEventListener('input',compute));
+  $('cReset').onclick=()=>show(id);
+  compute();
+}
+function compute(){
+  const C=cur;let s=0;const v={flags:{},radio:[]};
+  C.items.forEach((it,i)=>{
+    if(it.k==='c'){const el=card.querySelector(`input[type=checkbox][data-i="${i}"]`);el.closest('.ci').classList.toggle('on',el.checked);
+      if(el.checked){if(typeof it.p==='number')s+=it.p;else v.flags[it.p]=true}}
+    else if(it.k==='r'){const j=+card.querySelector(`input[name="r${i}"]:checked`).value;v.radio.push(j);s+=it.o[j][1]}
+    else v[it.id]=parseFloat(String(card.querySelector(`input[data-i="${i}"]`).value).replace(',','.'));
+  });
+  s=Math.round(s*10)/10;
+  const R=C.f(s,v),box=$('cRes');
+  box.style.setProperty('--rc',R.col);
+  box.innerHTML=`<div class="sc">${String(R.sc).replace('.',',')}</div><div class="lv">${R.lv}</div>${R.tx?`<div class="tx">${R.tx}</div>`:''}`;
+}
+show('wtvp');
+const ro=new ResizeObserver(()=>parent.postMessage({calcH:document.documentElement.scrollHeight},"*"));ro.observe(document.body);
+}
+</script>
+</body></html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Posología de ACOD en ETEV</title>
+<meta name="claude:search" content="Posología de los anticoagulantes orales de acción directa (apixabán, rivaroxabán, edoxabán y dabigatrán) en enfermedad tromboembólica venosa. Calcula la dosis por fase según aclaramiento de creatinina, peso, IMC, edad, hepatopatía, interacciones y gastropatía, y muestra la tabla completa de dosis reducidas.">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="calc.css">
+<style>
+.ref h3{margin:14px 0 6px;font-size:.95rem;color:var(--coral);font-weight:900}
+.ref table{table-layout:fixed;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ref th{background:var(--navy);color:#fff;font-size:.78rem;padding:8px 6px}
+.ref td{white-space:normal;vertical-align:top;font-size:.86rem}
+.ref td:first-child{font-weight:700;background:var(--lav-soft)}
+.ref th:first-child,.ref td:first-child{width:22%}
+.ref td.x{color:var(--crit);font-weight:900}.ref td.w{color:var(--warn);font-weight:700}
+.status{font-size:.78rem;font-weight:900;padding:3px 10px;border-radius:999px}
+.status.ok{background:var(--ok-bg);color:var(--ok)}.status.warn{background:var(--warn-bg);color:var(--warn)}.status.crit{background:var(--crit-bg);color:var(--crit)}
+.phases{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.phases li{display:grid;grid-template-columns:8.5em 1fr;gap:8px;font-size:.9rem;padding:6px 8px;border-radius:8px}
+.phases li.on{background:var(--cs);font-weight:900}
+.phases li span:first-child{color:var(--muted);font-weight:700}
+.chk{display:flex;gap:8px;align-items:center;font-size:.9rem;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="alert info"><b>En la Unidad:</b> iniciar siempre con HBPM; la elección y el momento de paso a ACOD los decide la Unidad de Trombosis (busca 83233 · L-V 8:00-19:00 · S-D 9:00-14:00).</div>
+
+  <section class="panel pac" aria-labelledby="pac">
+    <div class="label" id="pac">Paciente <span style="font-weight:400;color:var(--muted)">· datos de ejemplo</span></div>
+    <div class="grid">
+      <div class="field"><label for="peso">Peso (kg)</label><input id="peso" type="number" inputmode="decimal" value="75" min="20" max="300"></div>
+      <div class="field"><label for="talla">Talla (cm)</label><input id="talla" type="number" inputmode="decimal" value="172" min="100" max="230"></div>
+      <div class="field"><label for="edad">Edad (años)</label><input id="edad" type="number" inputmode="numeric" value="65" min="18" max="110"></div>
+      <div class="field"><label for="cr">Creatinina (mg/dL)</label><input id="cr" type="number" inputmode="decimal" value="1.0" step="0.1" min="0.2" max="15"></div>
+      <div class="field"><span class="flabel">Sexo</span>
+        <div class="seg" role="group" aria-label="Sexo" id="sexSeg"><button type="button" data-v="V" aria-pressed="true">Varón</button><button type="button" data-v="M" aria-pressed="false">Mujer</button></div></div>
+      <div class="field"><label for="clcrMan">ClCr manual (opcional)</label><input id="clcrMan" type="number" inputmode="decimal" placeholder="mL/min" min="0" max="250"></div>
+      <div class="field"><label for="hep">Insuficiencia hepática</label>
+        <select id="hep"><option value="0">No</option><option value="1">Leve (Child-Pugh A)</option><option value="2">Moderada (Child-Pugh B)</option><option value="3">Grave o con coagulopatía</option></select></div>
+      <div class="field" style="grid-column:span 2"><label for="int">Fármaco concomitante</label>
+        <select id="int">
+          <option value="no">Ninguno relevante</option>
+          <option value="ip">Inhibidor de la proteasa (VIH/VHC)</option>
+          <option value="azol">Ketoconazol u otro azólico sistémico potente</option>
+          <option value="drone">Dronedarona</option>
+          <option value="cic">Ciclosporina</option>
+          <option value="eri">Eritromicina</option>
+          <option value="amio">Amiodarona o quinidina</option>
+          <option value="vera">Verapamilo</option>
+          <option value="cyp">Otro inhibidor de CYP3A4</option>
+        </select></div>
+      <label class="chk"><input type="checkbox" id="gas"> Gastritis, esofagitis o ERGE</label>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="panel hbpmSec">
+    <div class="field"><span class="flabel">Fase</span>
+      <div class="seg" role="group" aria-label="Fase" id="faseSeg">
+        <button type="button" data-v="0" aria-pressed="false">Inicial (0-21 d)</button>
+        <button type="button" data-v="1" aria-pressed="true">Tratamiento (3-6 m)</button>
+        <button type="button" data-v="2" aria-pressed="false">Extendido</button>
+      </div></div>
+  </section>
+  <div class="cards" id="cards"></div>
+
+  <section class="panel ref" aria-labelledby="refT">
+    <h2 class="sectitle" id="refT">Tabla de referencia</h2>
+    <div id="ref"></div>
+    <div class="label" style="margin-top:6px">Áreas de incertidumbre</div>
+    <ul class="pearl" style="margin:0;padding-left:18px;font-size:.88rem">
+      <li>Ajuste de dosis en enfermedad renal avanzada (ClCr 15-30 mL/min).</li>
+      <li>Ajuste de dosis en enfermedad renal terminal o en hemodiálisis.</li>
+      <li>ACOD a baja intensidad en pacientes frágiles que requieren anticoagulación.</li>
+      <li>ACOD a baja intensidad para el tratamiento de la TVP distal aislada.</li>
+      <li>ACOD a baja intensidad en el tratamiento extendido de la ETEV provocada con factor persistente.</li>
+    </ul>
+  </section>
+
+  <div class="foot">
+    <p>Elaborado por <b>Gabriel Puche Palao</b> · Unidad de ETEV, HCUVA.</p>
+    <p>Dosis según la tabla de dosis recomendadas y reducidas de ACOD en ETEV de la Unidad y las fichas técnicas (AEMPS). ClCr por Cockcroft-Gault con peso real, salvo que se introduzca uno manual. No sustituye el juicio clínico.</p>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let sexo="V", fase=1;
+const fmt=(n,d=0)=>Number(n).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=id=>parseFloat(String($(id).value).replace(",","."));
+const alertHTML=a=>a.map(([c,t])=>`<div class="alert ${c}">${t}</div>`).join("");
+const RANK={ok:0,warn:1,crit:2};
+
+function pat(){
+  const p=num("peso"),t=num("talla"),e=num("edad"),cr=num("cr"),man=num("clcrMan");
+  let clcr=NaN,imc=NaN;
+  if(isFinite(man)&&man>=0) clcr=man;
+  else if(p>0&&e>0&&cr>0) clcr=((140-e)*p)/(72*cr)*(sexo==="M"?0.85:1);
+  if(p>0&&t>0) imc=p/((t/100)**2);
+  return {p,e,clcr:isFinite(clcr)?clcr:999,known:isFinite(clcr),imc,manual:isFinite(man),hep:+$("hep").value,int:$("int").value,gas:$("gas").checked};
+}
+
+/* cada fármaco devuelve {ph:[inicial,tratamiento,extendido], lvl, notes:[[nivel,texto]]} */
+function apix(P){
+  const n=[];let red=false;
+  if(P.clcr<15) n.push(["crit","ClCr <15 mL/min: contraindicado."]);
+  else if(P.clcr<30) n.push(["warn","ClCr 15-29: 5 mg/12 h con precaución."]);
+  if(P.hep===3) n.push(["crit","Hepatopatía grave o con coagulopatía: contraindicado."]);
+  else if(P.hep) n.push(["ok","Hepatopatía leve-moderada: sin ajuste."]);
+  if(["ip","azol","drone"].includes(P.int)) n.push(["crit","No recomendado con inhibidores potentes de gp-P y CYP3A4 (inhibidores de la proteasa, azólicos, dronedarona)."]);
+  if(P.p<60) n.push(["warn","Peso <60 kg: 5 mg/12 h con precaución."]);
+  if(P.e>=75) n.push(["warn","Edad ≥75 años: 5 mg/12 h con precaución."]);
+  if(P.imc>=40||P.p>=120) n.push(["ok","Obesidad grado III: sin ajuste (5 mg/12 h)."]);
+  return {ph:["10 mg/12 h × 7 días","5 mg/12 h","2,5 mg/12 h"],notes:n};
+}
+function riva(P){
+  const n=[];let ph=["15 mg/12 h × 21 días","20 mg/24 h","10 mg/24 h"];
+  if(P.clcr<15) n.push(["crit","ClCr <15 mL/min: contraindicado."]);
+  else if(P.clcr<50){n.push(["warn","ClCr 15-49: 20 mg/24 h; se sugiere 15 mg/24 h tras la fase inicial si el riesgo hemorrágico supera al de recurrencia."]);ph[1]="20 mg/24 h (o 15 mg/24 h)";}
+  if(P.hep===3) n.push(["crit","Hepatopatía grave o con coagulopatía: contraindicado."]);
+  else if(P.hep) n.push(["ok","Hepatopatía leve-moderada: sin ajuste en la tabla."]);
+  if(["ip","azol","drone"].includes(P.int)) n.push(["crit","No recomendado con inhibidores potentes de gp-P y CYP3A4 (inhibidores de la proteasa, azólicos, dronedarona)."]);
+  if(P.imc>=40||P.p>=120) n.push(["ok","Obesidad grado III: sin ajuste (20 mg/24 h)."]);
+  n.push(["info","Extendido 10 mg/24 h tras 6 meses; valorar 20 mg/24 h si alto riesgo de recurrencia. Tomar con alimentos."]);
+  return {ph,notes:n};
+}
+function edox(P){
+  const n=[];let d30=[];
+  if(P.clcr<15) n.push(["crit","ClCr <15 mL/min: contraindicado."]);
+  else if(P.clcr<=50) d30.push("ClCr 15-50");
+  if(P.p<60) d30.push("peso <60 kg");
+  if(["cic","drone","eri","azol"].includes(P.int)) d30.push("inhibidor de gp-P (ciclosporina, dronedarona, eritromicina o ketoconazol)");
+  if(P.int==="ip") n.push(["warn","No se ha estudiado con inhibidores de la proteasa."]);
+  if(P.hep===3) n.push(["crit","Hepatopatía grave o con coagulopatía: contraindicado."]);
+  else if(P.hep) n.push(["ok","Hepatopatía leve-moderada: sin ajuste en la tabla."]);
+  if(P.imc>=40||P.p>=120) n.push(["crit","Obesidad grado III (IMC ≥40 o ≥120 kg): no recomendado."]);
+  const d=d30.length?"30 mg/24 h":"60 mg/24 h";
+  if(d30.length) n.push(["warn",`30 mg/24 h por ${d30.join(", ")}.`]);
+  n.push(["info","Requiere 5-10 días previos de HBPM."]);
+  return {ph:["HBPM 5-10 días",d,d],notes:n};
+}
+function dabi(P){
+  const n=[];let w110=[];
+  if(P.clcr<30) n.push(["crit",`ClCr ${P.clcr<15?"<15":"15-29"} mL/min: contraindicado.`]);
+  else if(P.clcr<=50) w110.push("ClCr 30-50 (se sugiere)");
+  if(P.hep>=2) n.push(["crit",P.hep===3?"Hepatopatía grave o con coagulopatía: contraindicado.":"Hepatopatía moderada: contraindicado."]);
+  if(P.e>80) w110.push("edad >80 años (recomendado)");
+  else if(P.e>=75) w110.push("edad 75-80 años (se sugiere)");
+  if(P.gas) w110.push("gastritis, esofagitis o ERGE");
+  if(P.int==="vera") w110.push("verapamilo");
+  if(["azol","drone","cic","ip"].includes(P.int)) n.push(["crit","No recomendado con ketoconazol, dronedarona, ciclosporina o inhibidores de la proteasa."]);
+  if(P.int==="amio") n.push(["ok","Amiodarona o quinidina: 150 mg/12 h, vigilar."]);
+  if(P.int==="eri") n.push(["warn","Eritromicina: no recogida en la tabla; consultar con Trombosis."]);
+  if(P.imc>=40||P.p>=120) n.push(["crit","Obesidad grado III (IMC ≥40 o ≥120 kg): no recomendado."]);
+  const d=w110.length?"110 mg/12 h":"150 mg/12 h";
+  if(w110.length) n.push(["warn",`110 mg/12 h por ${w110.join(", ")}.`]);
+  n.push(["info","Requiere 5-10 días previos de HBPM. Antídoto específico: idarucizumab."]);
+  return {ph:["HBPM 5-10 días",d,d],notes:n};
+}
+
+const DR=[["Apixabán","Eliquis","",apix],["Rivaroxabán","Xarelto","c-sky",riva],["Edoxabán","Lixiana","c-sage",edox],["Dabigatrán","Pradaxa","c-peach",dabi]];
+const FN=["Inicial","Tratamiento","Extendido"];
+
+function update(){
+  const P=pat();
+  const c=[];
+  if(P.known){const k=P.clcr<30?"crit":P.clcr<50?"warn":"";c.push(`<span class="chip ${k}">ClCr${P.manual?" (manual)":""} <b>${fmt(P.clcr)}</b> mL/min</span>`);}
+  else c.push(`<span class="chip warn">Falta función renal</span>`);
+  if(isFinite(P.imc)) c.push(`<span class="chip ${P.imc>=40?"warn":""}">IMC <b>${fmt(P.imc,1)}</b></span>`);
+  $("stats").innerHTML=c.join("");
+  $("cards").innerHTML=DR.map(([name,brand,col,f])=>{
+    const r=f(P), lvl=r.notes.reduce((a,x)=>x[0]!=="info"&&RANK[x[0]]>RANK[a]?x[0]:a,"ok");
+    const st=lvl==="crit"?"No usar":lvl==="warn"?"Ajustar o precaución":"Dosis estándar";
+    const big=lvl==="crit"?`<div class="na">No recomendado / contraindicado</div>`:`<div class="target"><div class="big">${r.ph[fase]}</div><div class="how">Fase ${FN[fase].toLowerCase()}</div></div>`;
+    const ph=`<ul class="phases">${r.ph.map((x,i)=>`<li class="${i===fase?"on":""}"><span>${FN[i]}</span><span>${x}</span></li>`).join("")}</ul>`;
+    return `<article class="card ${col}"><div class="head"><h2>${name}</h2><span class="status ${lvl}">${st}</span></div><div class="body">${big}${ph}<div class="alerts">${alertHTML(r.notes)}</div><p class="pearl">${brand}</p></div></article>`;
+  }).join("");
+  const post=()=>parent.postMessage({calcH:document.documentElement.scrollHeight},"*");post();
+}
+
+/* tabla de referencia */
+const H=["","Apixabán","Rivaroxabán","Edoxabán","Dabigatrán"];
+const T=[
+ ["Dosis recomendadas",[
+  ["Inicial (0-21 días)","10 mg/12 h (7 días)","15 mg/12 h (21 días)","HBPM 5-10 días","HBPM 5-10 días"],
+  ["Tratamiento (3-6 meses)","5 mg/12 h","20 mg/24 h","60 mg/24 h","150 mg/12 h"],
+  ["Extendido (profilaxis secundaria)","2,5 mg/12 h","10 mg/24 h*","60 mg/24 h","150 mg/12 h"]]],
+ ["Insuficiencia renal",[
+  ["Normal","5 mg/12 h","20 mg/24 h","60 mg/24 h","150 mg/12 h"],
+  ["ClCr 51-80","5 mg/12 h","20 mg/24 h","60 mg/24 h","150 mg/12 h"],
+  ["ClCr 30-50","5 mg/12 h","20 mg/24 h · 15 mg/24 h (se sugiere)","30 mg/24 h","110 mg/12 h (se sugiere)"],
+  ["ClCr 15-29","5 mg/12 h (con precaución)ᵃ","20 mg/24 h · 15 mg/24 h (se sugiere)","30 mg/24 h","!Contraindicado"],
+  ["ClCr <15","!Contraindicado","!Contraindicado","!Contraindicado","!Contraindicado"]]],
+ ["Peso",[
+  ["Obesidad (IMC <40 o <120 kg)","5 mg/12 h","20 mg/24 h","60 mg/24 h","150 mg/12 h"],
+  ["Obesidad grado III (IMC ≥40 o ≥120 kg)","5 mg/12 h","20 mg/24 h","!No recomendado","!No recomendado"],
+  ["Bajo peso (<60 kg)","5 mg/12 hᵃ","20 mg/24 h","30 mg/24 h","150 mg/12 h"]]],
+ ["Insuficiencia hepática",[
+  ["Leve","5 mg/12 h","20 mg/24 h","60 mg/24 h","150 mg/12 h"],
+  ["Moderada","5 mg/12 h","20 mg/24 h","60 mg/24 h","!Contraindicado"],
+  ["Grave o con coagulopatía","!Contraindicado","!Contraindicado","!Contraindicado","!Contraindicado"]]],
+ ["Edad",[
+  ["75-80 años","5 mg/12 hᵃ","20 mg/24 h","60 mg/24 h","~110 mg/12 h (se sugiere)"],
+  [">80 años","5 mg/12 h","20 mg/24 h","60 mg/24 h","~110 mg/12 h (se recomienda)"],
+  ["<18 años","!Contraindicado","Según peso (>50 kg)","!Contraindicado","Según peso"]]],
+ ["Fármacos concomitantes",[
+  ["Inhibidores de la gp-P","!No recomendados con inhibidores potentes de gp-P y CYP3A4 (inhibidores de la proteasa, antifúngicos azólicos, dronedarona)","!Igual que apixabán","~30 mg/24 h (ciclosporina, dronedarona, eritromicina, ketoconazol). No estudiado con inhibidores de la proteasa","150 mg/12 h (amiodarona, quinidina) · No recomendado (ketoconazol, dronedarona, ciclosporina, IP) · 110 mg/12 h (verapamilo)"],
+  ["Inhibidores del CYP3A4","!Igual que gp-P","!Igual que gp-P","60 mg/24 h","150 mg/12 h"]]],
+ ["Otros",[
+  ["Gastritis, esofagitis o ERGE","—","—","—","~110 mg/12 h"]]]
+];
+const cell=v=>v[0]==="!"?`<td class="x">${v.slice(1)}</td>`:v[0]==="~"?`<td class="w">${v.slice(1)}</td>`:`<td>${v}</td>`;
+$("ref").innerHTML=T.map(([t,rows])=>`<h3>${t}</h3><div class="tablewrap"><table class="stack"><thead><tr>${H.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>cell(v).replace("<td",`<td data-l="${H[i]||"Situación"}"`)).join("")}</tr>`).join("")}</tbody></table></div>`).join("")+
+ `<p class="pearl" style="margin-top:8px">ᵃ Con precaución. * Valorar 20 mg/24 h si alto riesgo de recurrencia.</p>`;
+
+["peso","talla","edad","cr","clcrMan","hep","int","gas"].forEach(id=>{$(id).addEventListener("input",update);$(id).addEventListener("change",update);});
+function segBind(id,cb){$(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));cb(b.dataset.v);update();}));}
+segBind("sexSeg",v=>sexo=v);
+segBind("faseSeg",v=>fase=+v);
+update();
+const ro=new ResizeObserver(()=>parent.postMessage({calcH:document.documentElement.scrollHeight},"*"));ro.observe(document.body);
+}
+</script>
+</body></html>
